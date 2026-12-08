@@ -1,0 +1,23 @@
+# OS and editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Logs and run output
+*.log
+*.out
+wandb/
+
+# Generated data and results (LLaMA-Factory/ and verl/ have their own .gitignore)
+/data_engine/data/
+/data_engine/logs/
+/eval/results/

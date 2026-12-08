@@ -1,0 +1,43 @@
+hydra:
+  searchpath:
+    - file://verl/trainer/config
+
+defaults:
+  - ppo_trainer
+  - _self_
+
+data:
+  return_multi_modal_inputs: False
+  seed: 42
+
+actor_rollout_ref:
+  hybrid_engine: True
+  actor:
+    freeze_vision_tower: True
+  model:
+    custom_chat_template: logt_recipe/chat_template/qwen_3_vl.jinja
+  ref:
+    # log_prob_micro_batch_size_per_gpu must be 1 for VLM, otherwise it occasionally causes errors:
+    # "ValueError: Image features and image tokens do not match".
+    log_prob_micro_batch_size_per_gpu: 1
+  rollout:
+    name: vllm
+    # same as ref.log_prob_micro_batch_size_per_gpu
+    log_prob_micro_batch_size_per_gpu: 1
+    multi_turn:
+      enable: True
+      max_assistant_turns: 7
+      max_parallel_calls: 1
+      tokenization_sanity_check_mode: disable
+      max_tool_response_length: 8192
+
+reward_model:
+  reward_manager: tool
+
+custom_reward_function:
+  path: logt_recipe/reward_score/reward.py
+  name: compute_score
+
+# It seems that including this under multi-node training will cause errors.
+# ray_init:
+#   num_cpus: 64
